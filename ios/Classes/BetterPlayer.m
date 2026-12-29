@@ -235,7 +235,7 @@ static inline CGFloat radiansToDegrees(CGFloat radians) {
 
         // Avoid URLFragmentAllowedCharacterSet on full URLs — it double-encodes `%` (e.g. %20 → %2520).
 
-        NSLog(@"BetterPlayer iOS: final video url = %@", finalUrl.absoluteString);
+        NSLog(@"BetterPlayer iOS: final video url = %@", finalUrl.path);
         NSLog(@"BetterPlayer iOS: final scheme = %@", finalUrl.scheme);
 
         AVURLAsset* asset = [AVURLAsset URLAssetWithURL:finalUrl
@@ -309,7 +309,7 @@ static inline CGFloat radiansToDegrees(CGFloat radians) {
 
             // Avoid URLFragmentAllowedCharacterSet on full URLs — it double-encodes `%` (e.g. %20 → %2520).
 
-            NSLog(@"BetterPlayer iOS: final video url = %@", finalUrl.absoluteString);
+            NSLog(@"BetterPlayer iOS: final video url = %@", finalUrl.path);
             NSLog(@"BetterPlayer iOS: final scheme = %@", finalUrl.scheme);
 
             AVURLAsset* asset = [AVURLAsset URLAssetWithURL:finalUrl
@@ -321,6 +321,7 @@ static inline CGFloat radiansToDegrees(CGFloat radians) {
                 NSString *licenseLower = [licenseUrl lowercaseString];
 
                 BOOL isGumlet = [licenseLower containsString:@"fairplay.gumlet.com"];
+                BOOL isFastpix = [licenseLower containsString:@"/on-demand/drm/license/fairplay/"];
 
                 dispatch_queue_attr_t qos = dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_DEFAULT, -1);
                 dispatch_queue_t streamQueue = dispatch_queue_create("streamQueue", qos);
@@ -329,6 +330,12 @@ static inline CGFloat radiansToDegrees(CGFloat radians) {
                     _loaderDelegate = [[BetterPlayerGumletAssetsLoaderDelegate alloc] init:certificateNSURL
                                                                             withLicenseURL:licenseNSURL];
                     [asset.resourceLoader setDelegate:_loaderDelegate queue:streamQueue];
+                } else if (isFastpix) {
+                    _loaderDelegate = [[BetterPlayerFastpixAssetsLoaderDelegate alloc] init:certificateNSURL
+                                                                             withLicenseURL:licenseNSURL];
+                    [asset.resourceLoader setDelegate:_loaderDelegate queue:streamQueue];
+                    // AirPlay would show the video without the app's watermark.
+                    _player.allowsExternalPlayback = NO;
                 } else {
                     _pallyconLoaderDelegate = [[BetterPlayerPallyconDrmAssetsLoaderDelegate alloc] init:certificateNSURL
                                                                                          withLicenseURL:licenseNSURL

@@ -12,6 +12,7 @@
 #import "BetterPlayerEzDrmAssetsLoaderDelegate.h"
 #import "BetterPlayerPallyconDrmAssetsLoaderDelegate.h"
 #import "BetterPlayerGumletAssetsLoaderDelegate.h"
+#import "BetterPlayerFastpixAssetsLoaderDelegate.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
